@@ -1,0 +1,6 @@
+{"event_id": "i001", "product_id": "P01", "warehouse_id": "W01", "snapshot_date": "2026-01-01", "on_hand_qty": "24", "source_version": "1"}
+{"event_id": "i002", "product_id": "P01", "warehouse_id": "W02", "snapshot_date": "2026-01-01", "on_hand_qty": "16", "source_version": "1"}
+{"event_id": "i003", "product_id": "P02", "warehouse_id": "W01", "snapshot_date": "2026-01-01", "on_hand_qty": "40", "source_version": "1"}
+{"event_id": "i004", "product_id": "P02", "warehouse_id": "W02", "snapshot_date": "2026-01-01", "on_hand_qty": "12", "source_version": "1"}
+{"event_id": "i005", "product_id": "P03", "warehouse_id": "W01", "snapshot_date": "2026-01-01", "on_hand_qty": "8", "source_version": "1"}
+{"event_id": "i006", "product_id": "P03", "warehouse_id": "W02", "snapshot_date": "2026-01-01", "on_hand_qty": "12", "source_version": "1"}

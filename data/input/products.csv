@@ -1,0 +1,4 @@
+product_id,product_name,category,reorder_point
+P01,Bearing,Components,30
+P02,Controller,Electronics,20
+P03,Seal kit,Components,10

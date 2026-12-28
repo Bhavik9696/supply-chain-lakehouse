@@ -1,0 +1,8 @@
+services:
+  lakehouse:
+    build: .
+    volumes:
+      - ./data:/app/data
+      - maven-cache:/root/.ivy2
+volumes:
+  maven-cache:

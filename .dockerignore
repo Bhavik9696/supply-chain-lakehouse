@@ -1,0 +1,4 @@
+.git
+data/lakehouse
+.venv
+__pycache__

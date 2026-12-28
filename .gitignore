@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/lakehouse/
+data/.pipeline.lock
+.env
+.venv/
+.ipynb_checkpoints/

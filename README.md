@@ -1,6 +1,6 @@
 # Supply Chain Lakehouse | Production-style Data Engineering
 
-A portfolio-grade procurement and inventory analytics pipeline built with **Python, PySpark, Spark SQL, Delta Lake and Medallion Architecture**. It uses synthetic source files, handles incremental batches, duplicate events, late changes, invalid rows, and produces business-ready reporting tables. It is designed to be read and explained, not a black-box framework.
+A portfolio-grade procurement and inventory analytics pipeline built with **Python, PySpark, Spark SQL, Delta Lake, Medallion Architecture and optional Apache Airflow**. It uses synthetic source files, handles incremental batches, duplicate events, late changes, invalid rows, and produces business-ready reporting tables. It is designed to be read and explained, not a black-box framework.
 
 ## Business problem
 A company receives purchase order lines, inventory snapshots, and product/supplier/warehouse data from multiple systems. Bad data and retries can corrupt reports. This lakehouse provides trustworthy procurement spend, supplier delivery performance and stock alerts.
@@ -68,6 +68,7 @@ This pins Spark 4.0.1 and Delta 4.0.0; see [compatibility](https://docs.delta.io
 | lakehouse/pipeline.py | Manifest, audit, reject-rate gate, publication |
 | tests/integration.py | End-to-end test: gate, retry, replay, reporting |
 | databricks/*.ipynb | Self-contained Databricks practice notebook |
+| airflow/dags/supply_chain_pipeline.py | Airflow 3 job orchestration, retries and monitoring |
 
 ## Tables and grain
 
@@ -124,6 +125,27 @@ JOIN (
   ORDER BY published_at DESC, release_id DESC LIMIT 1
 ) r ON g.release_id = r.release_id;
 ```
+
+## Airflow orchestration (optional)
+
+The DAG at [`airflow/dags/supply_chain_pipeline.py`](airflow/dags/supply_chain_pipeline.py) connects Airflow 3 to the existing Databricks notebook without moving data through Airflow.
+
+```mermaid
+flowchart LR
+  A[Validate batch parameters] --> B[Run Databricks lakehouse job]
+  B --> C[Report success]
+  B --> D[Databricks: Bronze → Silver → Quality gate → Gold publication]
+```
+
+### Setup
+
+1. Import and manually test the Databricks notebook first. In **Jobs & Pipelines**, create a job named exactly **Supply Chain Lakehouse** with one notebook task pointing to the notebook. Choose serverless compute and set max concurrent runs to 1.
+2. Add job parameters `catalog` (your writable catalog), `schema` (a fresh supply_chain_ schema), `batch` (batch_001), and `max_reject_rate` (0.50). Databricks pushes matching job parameters to notebook widgets. Test the job manually.
+3. Install Airflow 3 locally using Linux, WSL2, or Docker (see [Airflow Docker Quickstart](https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html)). Install a compatible `apache-airflow-providers-databricks` provider (version 7.16.1 or later supporting your Airflow version). Follow the [Databricks provider documentation](https://airflow.apache.org/docs/apache-airflow-providers-databricks/stable/operators/run_now.html); do not add credentials to Git.
+4. Configure an Airflow connection named `databricks_default` with the workspace host and authentication allowed by your workspace. Prefer supported OAuth and store secrets in Airflow's connection manager or secret backend. Databricks Free Edition may restrict external API authentication; if so, use the native Databricks Job or manual notebooks.
+5. Copy the DAG into your Airflow DAGs folder and confirm it appears in the Airflow UI. Trigger it manually with `batch_001` and threshold `0.50`, then `batch_002` with threshold `0.01` to deliberately fail the quality gate. Verify that the success task is skipped and the previous Gold release remains visible. Trigger a **new** DAG run with `batch_002`, threshold `0.50`; replay it to verify no duplicate Silver/Bronze records.
+
+The DAG waits for Databricks to finish. A 64-character deterministic idempotency token prevents an Airflow retry from creating a duplicate remote job run. The pipeline itself separately deduplicates source events. A terminally failed remote job must be repaired or started via a new DAG run after the underlying problem is resolved. The DAG has no automatic schedule, so the two fixed demo batches aren't accidentally repeated. A real deployment would use a schedule or source arrival sensor plus batch discovery. Airflow runtime and external authentication have not been verified in your workspace.
 
 ## GitHub portfolio
 

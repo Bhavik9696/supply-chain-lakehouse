@@ -20,7 +20,7 @@ class FixtureTests(unittest.TestCase):
                 self.assertEqual(len([json.loads(line) for line in f]),6)
             with self.assertRaises(FileExistsError):write_fixtures(temp)
     def test_code_syntax(self):
-        for path in list((ROOT/"lakehouse").glob("*.py"))+[ROOT/"main.py"]:
+        for path in list((ROOT/"lakehouse").glob("*.py"))+list((ROOT/"airflow"/"dags").glob("*.py"))+[ROOT/"main.py"]:
             compile(path.read_text(),str(path),"exec")
         for path in (ROOT/"databricks").glob("*.ipynb"):
             for c in json.loads(path.read_text())["cells"]:
